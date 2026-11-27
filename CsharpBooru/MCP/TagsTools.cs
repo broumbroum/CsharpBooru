@@ -111,6 +111,20 @@ internal sealed class TagsTools {
 		return JsonSerializer.Serialize(tags);
 	}
 
+	[McpServerTool, Description("Get a C#Booru tag ID from its name.")]
+	public static string Tags_GetIdByName (
+		[Description("Name of the tag. Spaces are converted to underscores.")] string name) {
+
+		if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Tag name cannot be empty.", nameof(name));
+
+		string normalizedName = name.Trim().Replace(' ', '_');
+		int id = TagsManager.GetTagIdByName(normalizedName);
+
+	if (id < 0) throw new ArgumentException($"No tag exists with the name '{normalizedName}'.", nameof(name));
+
+	return JsonSerializer.Serialize(new { Name = normalizedName, Id = id });
+}
+
 	private static string SerializeTag (Tag tag) => JsonSerializer.Serialize(new {
 		tag.Id,
 		tag.Name,
