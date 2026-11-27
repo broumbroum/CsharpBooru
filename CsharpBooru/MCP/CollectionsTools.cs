@@ -15,11 +15,10 @@ internal sealed class CollectionsTools {
 		[Description("Name of the new collection.")] string name,
 		[Description("Optional IDs of posts to include in the collection.")] int[]? posts = null) {
 
-		if (string.IsNullOrWhiteSpace(name))
-			throw new ArgumentException("A collection name is required.", nameof(name));
+		if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("A collection name is required.", nameof(name));
 
 		List<int> postIds = NormalizeCollectionPosts(posts ?? []);
-		var collection = new Collection(0, name.Trim(), postIds);
+		Collection collection = new (0, name.Trim(), postIds);
 		CollectionsManager.AddCollection(collection);
 
 		return "Collection '" + collection.Name + "' created with ID: " + CollectionsManager.GetCount();
@@ -42,10 +41,8 @@ internal sealed class CollectionsTools {
 		[Description("ID of the collection to retrieve.")] int id) {
 
 		if (id <= 0) throw new ArgumentOutOfRangeException(nameof(id), "Collection ID must be positive.");
-
-		Collection collection = CollectionsManager.GetCollection(id);
-		if (collection == null) throw new ArgumentException($"No collection exists with ID {id}.", nameof(id));
-
+		Collection collection = CollectionsManager.GetCollection(id) ?? throw new ArgumentException($"No collection exists with ID {id}.", nameof(id));
+		
 		return JsonSerializer.Serialize(new {
 			collection.Id,
 			collection.Name,
@@ -61,13 +58,9 @@ internal sealed class CollectionsTools {
 
 		if (id <= 0) throw new ArgumentOutOfRangeException(nameof(id), "Collection ID must be positive.");
 
-		Collection collection = CollectionsManager.GetCollection(id);
-		if (collection == null) throw new ArgumentException($"No collection exists with ID {id}.", nameof(id));
-
+		Collection collection = CollectionsManager.GetCollection(id) ?? throw new ArgumentException($"No collection exists with ID {id}.", nameof(id));
 		if (name != null) {
-			if (string.IsNullOrWhiteSpace(name))
-				throw new ArgumentException("Collection name cannot be empty.", nameof(name));
-
+			if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Collection name cannot be empty.", nameof(name));
 			collection.Name = name.Trim();
 		}
 
@@ -77,14 +70,24 @@ internal sealed class CollectionsTools {
 		return $"Collection '{collection.Name}' (ID: {collection.Id}) updated.";
 	}
 
+	[McpServerTool, Description("Search C#Booru collections by name. Returns matching collection IDs and names.")]
+	public static string Collection_Search (
+		[Description("Text to search for in collection names.")] string query) {
+
+		if (string.IsNullOrWhiteSpace(query)) throw new ArgumentException("A search query is required.", nameof(query));
+
+		var collections = CollectionsManager.SearchCollections(query).Select(collection => new {
+            collection.Name,
+            collection.Id,
+        });
+
+    return JsonSerializer.Serialize(collections);
+}
 	private static List<int> NormalizeCollectionPosts (int[] posts) {
 		List<int> postIds = posts.Distinct().ToList();
 		foreach (int postId in postIds) {
-			if (postId <= 0)
-				throw new ArgumentOutOfRangeException(nameof(posts), "Post IDs must be positive.");
-
-			if (PostsManager.GetPost(postId) == null)
-				throw new ArgumentException($"No post exists with ID {postId}.", nameof(posts));
+			if (postId <= 0) throw new ArgumentOutOfRangeException(nameof(posts), "Post IDs must be positive.");
+			if (PostsManager.GetPost(postId) == null) throw new ArgumentException($"No post exists with ID {postId}.", nameof(posts));
 		}
 
 		return postIds;
