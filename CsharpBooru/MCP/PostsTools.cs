@@ -124,6 +124,31 @@ internal sealed class PostsTools {
 		return SerializePost(post);
 	}
 
+	[McpServerTool, Description("Replace one tag with another existing tag in a specific C#Booru post.")]
+	public static string Post_ReplaceTag (
+		[Description("ID of the post to update.")] int postId,
+		[Description("ID of the tag to replace.")] int oldTagId,
+		[Description("ID of the existing tag to use instead.")] int newTagId) {
+
+		if (postId <= 0) throw new ArgumentOutOfRangeException(nameof(postId), "Post ID must be positive.");
+		if (oldTagId <= 0) throw new ArgumentOutOfRangeException(nameof(oldTagId), "Tag ID must be positive.");
+		if (newTagId <= 0) throw new ArgumentOutOfRangeException(nameof(newTagId), "Tag ID must be positive.");
+		if (oldTagId == newTagId) throw new ArgumentException("The replacement tag must have a different ID.", nameof(newTagId));
+
+		Post post = PostsManager.GetPost(postId) ?? throw new ArgumentException($"No post exists with ID {postId}.", nameof(postId));
+		if (TagsManager.GetTag(oldTagId) == null) throw new ArgumentException($"No tag exists with ID {oldTagId}.", nameof(oldTagId));
+		if (TagsManager.GetTag(newTagId) == null) throw new ArgumentException($"No tag exists with ID {newTagId}.", nameof(newTagId));
+		if (!post.Tags.Contains(oldTagId)) throw new ArgumentException($"Post {postId} does not contain tag {oldTagId}.", nameof(oldTagId));
+
+		post.Tags = post.Tags.Select(tagId => tagId == oldTagId ? newTagId : tagId).Distinct().ToList();
+
+		PostsManager.UpdatePost(post);
+		TagsManager.CountTagsUsage();
+		TagsManager.LoadTagIdCache();
+
+		return SerializePost(post);
+	}
+
 	private static string[] NormalizeTags (string[] tags) {
 		string[] normalizedTags = tags
 			.Select(tag => (tag?.Trim() ?? "").Replace(' ', '_'))
