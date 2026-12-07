@@ -8,54 +8,60 @@ public static class CollectionsManager {
 
 	// ➕ Add a collection
 	public static void AddCollection (Collection collection) {
-		using var conn = DataBase.GetConnection();
-		conn.Open();
+		lock (DataBase.WriteLock) {
+			using var conn = DataBase.GetConnection();
+			conn.Open();
 
-		string sql = @"
+			string sql = @"
 			INSERT INTO Collections (name, posts)
 			VALUES (@name, @posts);
 		";
 
-		using var cmd = new SQLiteCommand(sql, conn);
-		cmd.Parameters.AddWithValue("@name", collection.Name);
-		cmd.Parameters.AddWithValue("@posts", ConvertUtils.IntListToString(collection.Posts));
+			using var cmd = new SQLiteCommand(sql, conn);
+			cmd.Parameters.AddWithValue("@name", collection.Name);
+			cmd.Parameters.AddWithValue("@posts", ConvertUtils.IntListToString(collection.Posts));
 
-		cmd.ExecuteNonQuery();
+			cmd.ExecuteNonQuery();
+		}
 	}
 
 	// ✏️ Edit a collection
 	public static void UpdateCollection (Collection collection) {
-		using var conn = DataBase.GetConnection();
-		conn.Open();
+		lock (DataBase.WriteLock) {
+			using var conn = DataBase.GetConnection();
+			conn.Open();
 
-		string sql = @"
+			string sql = @"
 			UPDATE Collections
 			SET name = @name,
 				posts = @posts
 			WHERE id = @id;
 		";
 
-		using var cmd = new SQLiteCommand(sql, conn);
-		cmd.Parameters.AddWithValue("@id", collection.Id);
-		cmd.Parameters.AddWithValue("@name", collection.Name);
-		cmd.Parameters.AddWithValue("@posts", ConvertUtils.IntListToString(collection.Posts));
+			using var cmd = new SQLiteCommand(sql, conn);
+			cmd.Parameters.AddWithValue("@id", collection.Id);
+			cmd.Parameters.AddWithValue("@name", collection.Name);
+			cmd.Parameters.AddWithValue("@posts", ConvertUtils.IntListToString(collection.Posts));
 
-		cmd.ExecuteNonQuery();
+			cmd.ExecuteNonQuery();
+		}
 	}
 
 	// ➖ Delete a collection
 	public static void RemoveCollection (int id) {
-		using var conn = DataBase.GetConnection();
-		conn.Open();
+		lock (DataBase.WriteLock) {
+			using var conn = DataBase.GetConnection();
+			conn.Open();
 
-		string sql = "DELETE FROM Collections WHERE id = @id";
+			string sql = "DELETE FROM Collections WHERE id = @id";
 
-		using var cmd = new SQLiteCommand(sql, conn);
-		cmd.Parameters.AddWithValue("@id", id);
-		cmd.ExecuteNonQuery();
+			using var cmd = new SQLiteCommand(sql, conn);
+			cmd.Parameters.AddWithValue("@id", id);
+			cmd.ExecuteNonQuery();
 
-		// Reorganize IDs
-		ReorderCollectionsAfterDelete(id);
+			// Reorganize IDs
+			ReorderCollectionsAfterDelete(id);
+		}
 	}
 
 	// 📏 Total number of collections
@@ -76,10 +82,10 @@ public static class CollectionsManager {
 
 		// Shift all higher IDs
 		string sql = @"
-        UPDATE Collections
-        SET id = id - 1
-        WHERE id > @deletedId;
-    ";
+		UPDATE Collections
+		SET id = id - 1
+		WHERE id > @deletedId;
+	";
 
 		using var cmd = new SQLiteCommand(sql, conn);
 		cmd.Parameters.AddWithValue("@deletedId", deletedId);
@@ -124,7 +130,7 @@ public static class CollectionsManager {
 	}
 
 	// 📖 Retrieve a collection by its ID
-	public static Collection GetCollection (int id) {
+	public static Collection GetCollection (int id){
 		using var conn = DataBase.GetConnection();
 		conn.Open();
 
@@ -139,8 +145,8 @@ public static class CollectionsManager {
 			return null!;
 
 		return new Collection(
-			Convert.ToInt32(reader["id"]), 
-			reader["name"].ToString() ?? "Collection", 
+			Convert.ToInt32(reader["id"]),
+			reader["name"].ToString() ?? "Collection",
 			ConvertUtils.StringToIntList(reader["posts"].ToString()!)
 			);
 	}
@@ -157,7 +163,7 @@ public static class CollectionsManager {
 		using var reader = cmd.ExecuteReader();
 
 		var list = new List<Collection>();
-		while (reader.Read()) {
+		while (reader.Read()){
 			list.Add(new Collection(
 				Convert.ToInt32(reader["id"]),
 				reader["name"].ToString() ?? "Collection",
@@ -182,7 +188,7 @@ public static class CollectionsManager {
 
 		while (reader.Read()) {
 			list.Add(new
-				(Convert.ToInt32(reader["id"]), 
+				(Convert.ToInt32(reader["id"]),
 				reader["name"].ToString() ?? "Collection",
 				ConvertUtils.StringToIntList(reader["posts"].ToString()!))
 				);

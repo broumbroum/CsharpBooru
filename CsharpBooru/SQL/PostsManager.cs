@@ -3,66 +3,71 @@ using System.Collections.Generic;
 using System.Data.SQLite;
 
 namespace CsharpBooru.SQL;
+
 public static class PostsManager {
 
 	// ➕ Add a post
 	public static void AddPost (Post post) {
-		using var conn = DataBase.GetConnection();
-		conn.Open();
+		lock (DataBase.WriteLock){
+			using var conn = DataBase.GetConnection();
+			conn.Open();
 
-		string sql = @"
+			string sql = @"
 			INSERT INTO Posts (filename, tags, sources, related, note, rating)
 			VALUES (@filename, @tags, @sources, @related, @note, @rating);
 		";
 
-		using var cmd = new SQLiteCommand(sql, conn);
-		cmd.Parameters.AddWithValue("@filename", post.Filename);
-		cmd.Parameters.AddWithValue("@tags", ConvertUtils.IntListToString(post.Tags));
-		cmd.Parameters.AddWithValue("@sources", ConvertUtils.StringListToString(post.Sources));
-		cmd.Parameters.AddWithValue("@related", ConvertUtils.IntListToString(post.Related));
-		cmd.Parameters.AddWithValue("@note", post.Note);
-		cmd.Parameters.AddWithValue("@rating", post.Rating);
+			using var cmd = new SQLiteCommand(sql, conn);
+			cmd.Parameters.AddWithValue("@filename", post.Filename);
+			cmd.Parameters.AddWithValue("@tags", ConvertUtils.IntListToString(post.Tags));
+			cmd.Parameters.AddWithValue("@sources", ConvertUtils.StringListToString(post.Sources));
+			cmd.Parameters.AddWithValue("@related", ConvertUtils.IntListToString(post.Related));
+			cmd.Parameters.AddWithValue("@note", post.Note);
+			cmd.Parameters.AddWithValue("@rating", post.Rating);
 
-		cmd.ExecuteNonQuery();
+			cmd.ExecuteNonQuery();
+		}
 	}
 
 	// ➖ Remove a post
 	public static void RemovePost (int id) {
-		string? filename = GetPost(id)?.Filename;
+		lock (DataBase.WriteLock) {
+			string? filename = GetPost(id)?.Filename;
 
-		using var conn = DataBase.GetConnection();
-		conn.Open();
+			using var conn = DataBase.GetConnection();
+			conn.Open();
 
-		using var transaction = conn.BeginTransaction();
+			using var transaction = conn.BeginTransaction();
 
-		// 1. Delete the post
-		string deleteSql = "DELETE FROM Posts WHERE id = @id";
-		using (var deleteCmd = new SQLiteCommand(deleteSql, conn)) {
-			deleteCmd.Parameters.AddWithValue("@id", id);
-			deleteCmd.ExecuteNonQuery();
-		}
+			// 1. Delete the post
+			string deleteSql = "DELETE FROM Posts WHERE id = @id";
+			using (var deleteCmd = new SQLiteCommand(deleteSql, conn)) {
+				deleteCmd.Parameters.AddWithValue("@id", id);
+				deleteCmd.ExecuteNonQuery();
+			}
 
-		// 2. Update related posts in Posts
-		UpdateRelatedAfterPostDelete(conn, id);
+			// 2. Update related posts in Posts
+			UpdateRelatedAfterPostDelete(conn, id);
 
-		// 3. Update Collections (Posts column)
-		CollectionsManager.UpdateCollectionsAfterPostDelete(conn, id);
+			// 3. Update Collections (Posts column)
+			CollectionsManager.UpdateCollectionsAfterPostDelete(conn, id);
 
-		// 4. Reorder post IDs
-		string reorderSql = @"
+			// 4. Reorder post IDs
+			string reorderSql = @"
 		UPDATE Posts
 		SET id = id - 1
 		WHERE id > @deletedId;
 	";
 
-		using (var reorderCmd = new SQLiteCommand(reorderSql, conn)) {
-			reorderCmd.Parameters.AddWithValue("@deletedId", id);
-			reorderCmd.ExecuteNonQuery();
+			using (var reorderCmd = new SQLiteCommand(reorderSql, conn)) {
+				reorderCmd.Parameters.AddWithValue("@deletedId", id);
+				reorderCmd.ExecuteNonQuery();
+			}
+
+			transaction.Commit();
+
+			if (filename != null) FileManager.DeleteFile(filename);
 		}
-
-		transaction.Commit();
-
-		if (filename != null) FileManager.DeleteFile(filename);
 	}
 
 	// 🔄 Update related posts after a post is deleted
@@ -104,10 +109,11 @@ public static class PostsManager {
 
 	// ✏️ Edit a post
 	public static void UpdatePost (Post post) {
-		using var conn = DataBase.GetConnection();
-		conn.Open();
+		lock (DataBase.WriteLock) {
+			using var conn = DataBase.GetConnection();
+			conn.Open();
 
-		string sql = @"
+			string sql = @"
 			UPDATE Posts
 			SET filename = @filename,
 				tags = @tags,
@@ -118,16 +124,17 @@ public static class PostsManager {
 			WHERE id = @id;
 		";
 
-		using var cmd = new SQLiteCommand(sql, conn);
-		cmd.Parameters.AddWithValue("@id", post.Id);
-		cmd.Parameters.AddWithValue("@filename", post.Filename);
-		cmd.Parameters.AddWithValue("@tags", ConvertUtils.IntListToString(post.Tags));
-		cmd.Parameters.AddWithValue("@sources", ConvertUtils.StringListToString(post.Sources));
-		cmd.Parameters.AddWithValue("@related", ConvertUtils.IntListToString(post.Related));
-		cmd.Parameters.AddWithValue("@note", post.Note);
-		cmd.Parameters.AddWithValue("@rating", post.Rating);
+			using var cmd = new SQLiteCommand(sql, conn);
+			cmd.Parameters.AddWithValue("@id", post.Id);
+			cmd.Parameters.AddWithValue("@filename", post.Filename);
+			cmd.Parameters.AddWithValue("@tags", ConvertUtils.IntListToString(post.Tags));
+			cmd.Parameters.AddWithValue("@sources", ConvertUtils.StringListToString(post.Sources));
+			cmd.Parameters.AddWithValue("@related", ConvertUtils.IntListToString(post.Related));
+			cmd.Parameters.AddWithValue("@note", post.Note);
+			cmd.Parameters.AddWithValue("@rating", post.Rating);
 
-		cmd.ExecuteNonQuery();
+			cmd.ExecuteNonQuery();
+		}
 	}
 
 	// 📏 Retrieve the size of the array
@@ -172,15 +179,15 @@ public static class PostsManager {
 		conn.Open();
 
 		string sql = @"
-        SELECT * FROM Posts
-        WHERE 
-            REPLACE(tags, '  ', ' ') = @tagExact
-            OR REPLACE(tags, '  ', ' ') LIKE @tagStart
-            OR REPLACE(tags, '  ', ' ') LIKE @tagMiddle
-            OR REPLACE(tags, '  ', ' ') LIKE @tagEnd
-        ORDER BY id DESC
-        LIMIT @limit;
-    ";
+		SELECT * FROM Posts
+		WHERE 
+			REPLACE(tags, '  ', ' ') = @tagExact
+			OR REPLACE(tags, '  ', ' ') LIKE @tagStart
+			OR REPLACE(tags, '  ', ' ') LIKE @tagMiddle
+			OR REPLACE(tags, '  ', ' ') LIKE @tagEnd
+		ORDER BY id DESC
+		LIMIT @limit;
+	";
 
 		using var cmd = new SQLiteCommand(sql, conn);
 
