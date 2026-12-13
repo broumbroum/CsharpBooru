@@ -35,7 +35,6 @@ internal static class FileManager {
 		if (PostsManager.FilenameExists(filename) == false) {
 			string file = Path.Combine(DataBase.FilesPath, filename);
 			File.Delete(file);
-			ThumbnailsManager.DeleteThumbnail(file);
 		}
 	}
 

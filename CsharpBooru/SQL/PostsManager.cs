@@ -66,7 +66,10 @@ public static class PostsManager {
 
 			transaction.Commit();
 
-			if (filename != null) FileManager.DeleteFile(filename);
+			if (filename != null) {
+				FileManager.DeleteFile(filename);
+				ThumbnailsManager.DeleteThumbnail(filename);
+			}
 		}
 	}
 

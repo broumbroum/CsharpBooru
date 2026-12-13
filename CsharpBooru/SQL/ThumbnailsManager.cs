@@ -23,7 +23,7 @@ internal static class ThumbnailsManager {
 
 	// 🔄 Regenerate Thumbnails by its Name
 	public static void RegenerateThumbnails (string filename) {
-		if (File.Exists(DataBase.ThumbnailsPath + filename + ".jpg")) {
+		if (File.Exists(GetThumbnailPath(filename))) {
 			DeleteThumbnail(filename);
 		}
 		CreateThumbnails(DataBase.FilesPath + filename, DataBase.ThumbnailsPath + filename + ".jpg");
@@ -126,7 +126,7 @@ internal static class ThumbnailsManager {
 
 	//➖ Delete the Thunbnail
 	public static void DeleteThumbnail (string filename) {
-		string thumbnail = GetThumbnailPath(filename + ".jpg");
+		string thumbnail = GetThumbnailPath(filename);
 		File.Delete(thumbnail);
 	}
 }
