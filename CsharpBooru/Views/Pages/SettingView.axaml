@@ -11,7 +11,7 @@
 		Margin="10, 10, 10, 10">
 
 		<!--____________Post Per Page____________-->
-		<Grid ColumnDefinitions="125,*,75" HorizontalAlignment="Stretch" Margin="0,5,0,5">
+		<Grid ColumnDefinitions="150,*,110" HorizontalAlignment="Stretch" Margin="0,5,0,5">
 			<TextBlock Text="Post Per Page" FontWeight="Bold" TextAlignment="Center" VerticalAlignment="Center"/>
 			<ScrollBar x:Name="PostPerPageScroll" 
 				Orientation="Horizontal"
@@ -25,8 +25,23 @@
 			<TextBlock x:Name="PostPerPageText" Text="V 10" HorizontalAlignment= "Right" Grid.Column="2"/>
 		</Grid>
 
+		<!--____________Collections Per Page____________-->
+		<Grid ColumnDefinitions="150,*,110" HorizontalAlignment="Stretch" Margin="0,5,0,5">
+			<TextBlock Text="Collections Per Page" FontWeight="Bold" TextAlignment="Center" VerticalAlignment="Center"/>
+			<ScrollBar x:Name="CollectionsPerPageScroll" 
+				Orientation="Horizontal"
+				
+				Height="25" Margin="20,0,20,0"
+				HorizontalAlignment="Stretch"
+				Value="20" Minimum="10" Maximum="100"
+				SmallChange="1" LargeChange="1"
+				Grid.Column="1"
+				/>
+			<TextBlock x:Name="CollectionsPerPageText" Text="V 10" HorizontalAlignment= "Right" Grid.Column="2"/>
+		</Grid>
+
 		<!--____________Pagination Limit____________-->
-		<Grid ColumnDefinitions="125,*,75" HorizontalAlignment="Stretch" Margin="0,5,0,5">
+		<Grid ColumnDefinitions="150,*,110" HorizontalAlignment="Stretch" Margin="0,5,0,5">
 			<TextBlock Text="Pagination Limit" FontWeight="Bold" TextAlignment="Center" VerticalAlignment="Center"/>
 			<ScrollBar x:Name="PaginationLimitScroll" 
 				Orientation="Horizontal"
@@ -41,7 +56,7 @@
 		</Grid>
 
 		<!--____________Fill Thumbnail Post____________-->
-		<Grid ColumnDefinitions="125,*,75" HorizontalAlignment="Stretch" Margin="0,5,0,5">
+		<Grid ColumnDefinitions="150,*,110" HorizontalAlignment="Stretch" Margin="0,5,0,5">
 			<TextBlock Text="Fill Thumbnail Post" FontWeight="Bold" TextAlignment="Center" VerticalAlignment="Center"/>
 			<ToggleSwitch x:Name="FillThumbnailPostToggle" 
 						  Margin="20,0,20,0" 
@@ -50,7 +65,7 @@
 		</Grid>
 		
 		<!--____________Order Tag____________-->
-		<Grid ColumnDefinitions="125,*,75" HorizontalAlignment="Stretch" Margin="0,5,0,5">
+		<Grid ColumnDefinitions="150,*,110" HorizontalAlignment="Stretch" Margin="0,5,0,5">
 			<TextBlock Text="Order Tag" FontWeight="Bold" TextAlignment="Center" VerticalAlignment="Center"/>
 			<ComboBox x:Name="OrderTagBox"
 				  SelectedIndex="0"

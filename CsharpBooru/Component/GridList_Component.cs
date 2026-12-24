@@ -1,5 +1,4 @@
 ﻿using Avalonia.Controls;
-using CsharpBooru.Setting;
 using System;
 
 namespace CsharpBooru.Component;
@@ -11,8 +10,7 @@ public class GridList_Component (Panel gridPost = null!) {
 	public delegate Button ButtonEventHandler (int id);
 
 	// Display items in descending order
-	public void Descending (ref int currentPage, ref int totalPages, int totalObject) {
-		int pageSize = SettingValue.PostPerPage;
+	public void Descending (ref int currentPage, ref int totalPages, int totalObject, int pageSize) {
 		gridPost.Children.Clear();
 
 		if (totalObject == 0) return;
@@ -35,8 +33,7 @@ public class GridList_Component (Panel gridPost = null!) {
 	}
 
 	// Display items in ascending order
-	public void Ascending (ref int currentPage, ref int totalPages, int totalObject) {
-		int pageSize = SettingValue.PostPerPage;
+	public void Ascending (ref int currentPage, ref int totalPages, int totalObject, int pageSize) {
 		gridPost.Children.Clear();
 
 		if (totalObject == 0) return;

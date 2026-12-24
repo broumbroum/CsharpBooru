@@ -4,7 +4,7 @@ using CsharpBooru.Component;
 using CsharpBooru.SQL;
 using CsharpBooru.ViewModels;
 using CsharpBooru.ViewModels.Pages;
-
+using CsharpBooru.Setting;
 using System.Collections.Generic;
 
 namespace CsharpBooru.Views.Pages;
@@ -44,7 +44,7 @@ public partial class PostGridView : UserControl{
 			return btnP;
 		};
 
-		pgl.Descending(ref _currentPage, ref _totalPages, postList.Count);
+		pgl.Descending(ref _currentPage, ref _totalPages, postList.Count, SettingValue.PostPerPage);
 
 		if (postList.Count == 0) {
 			TextBlock tb = new() {

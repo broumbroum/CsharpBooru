@@ -6,6 +6,7 @@ using CsharpBooru.Component;
 using CsharpBooru.SQL;
 using CsharpBooru.ViewModels;
 using CsharpBooru.ViewModels.Pages;
+using CsharpBooru.Setting;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -186,7 +187,7 @@ public partial class EditPostView : UserControl {
 			return btn;
 		};
 		
-		pgl.Descending(ref _currentPage, ref _totalPages, postList.Count);
+		pgl.Descending(ref _currentPage, ref _totalPages, postList.Count, SettingValue.PostPerPage);
 
 		BuildPagination_Component.Component([PaginationPanelTop, PaginationPanelDown], _currentPage, _totalPages, page => {
 			_currentPage = page;

@@ -7,7 +7,7 @@ namespace CsharpBooru.Views.Pages;
 
 public partial class SettingView : UserControl{
 
-	private int postPerPage = 20;
+	private int postPerPage = 20, collectionsPerPage = 20;
 	private int paginationLimit = 5;
 	private bool fillThumbnailPost = false; 
 
@@ -19,6 +19,7 @@ public partial class SettingView : UserControl{
 
 
 		PostPerPage();
+		CollectionsPerPage();
 		PaginationLimit();
 		FillThumbnailPost();
 		OrderTag();
@@ -34,6 +35,20 @@ public partial class SettingView : UserControl{
 			postPerPage = (int)args.NewValue;
 			PostPerPageText.Text = "Post : " + postPerPage;
 			SettingValue.PostPerPage = postPerPage;
+			SettingFile.Save();
+		};
+	}
+
+	private void CollectionsPerPage () {
+		collectionsPerPage = SettingValue.CollectionsPerPage;
+		CollectionsPerPageText.Text = "Collections : " + collectionsPerPage;
+
+		CollectionsPerPageScroll.Background = SolidColorBrush.Parse("#C8BFE7");
+		CollectionsPerPageScroll.Value = (double)collectionsPerPage;
+		CollectionsPerPageScroll.ValueChanged += (source, args) => {
+			collectionsPerPage = (int)args.NewValue;
+			CollectionsPerPageText.Text = "Collections : " + collectionsPerPage;
+			SettingValue.CollectionsPerPage = collectionsPerPage;
 			SettingFile.Save();
 		};
 	}

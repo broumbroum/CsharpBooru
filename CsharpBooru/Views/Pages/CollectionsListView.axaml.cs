@@ -9,6 +9,7 @@ using CsharpBooru.Component;
 using CsharpBooru.SQL;
 using CsharpBooru.ViewModels;
 using CsharpBooru.ViewModels.Pages;
+using CsharpBooru.Setting;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -58,7 +59,7 @@ public partial class CollectionsListView : UserControl {
 
 		GridList_Component gridList = new (CollectionsPanel);
 		gridList.OnCreateButton += id => CreateCollectionButton(CollectionIds[id]);
-		gridList.Ascending(ref currentPage, ref totalPages, CollectionIds.Count);
+		gridList.Ascending(ref currentPage, ref totalPages, CollectionIds.Count, SettingValue.CollectionsPerPage);
 
 		if (totalPages <= 0) totalPages = 1;
 
