@@ -8,14 +8,6 @@
 	<ScrollViewer VerticalScrollBarVisibility="Auto">
 		<StackPanel Orientation="Vertical">
 
-			<!-- Add Collection -->
-			<Grid ColumnDefinitions="100, *" ColumnSpacing="10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="20,0,20,0">
-				<Button Grid.Column="0" Width="100" Click="OnAddCollectionClicked">
-					<TextBlock Text="Add" HorizontalAlignment="Center"/>
-				</Button>
-				<TextBox x:Name="NewCollectionTextBox" Grid.Column="1" PlaceholderText="Name new collection" TextWrapping="Wrap" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-			</Grid>
-
 			<!-- Search bar -->
 			<Grid ColumnDefinitions ="*, Auto" ColumnSpacing="10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="20,10,20,0">
 				<TextBox x:Name="SearchBox" PlaceholderText="Search..." VerticalAlignment="Stretch"/>	

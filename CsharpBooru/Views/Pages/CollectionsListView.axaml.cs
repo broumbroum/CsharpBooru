@@ -62,23 +62,13 @@ public partial class CollectionsListView : UserControl {
 		gridList.Ascending(ref currentPage, ref totalPages, CollectionIds.Count, SettingValue.CollectionsPerPage);
 
 		if (totalPages <= 0) totalPages = 1;
+		if(currentPage == totalPages -1) CollectionsPanel.Children.Add(CreateAddCollectionButton());
 
 		BuildPagination_Component.Component([PaginationTopPanel, PaginationBottomPanel], currentPage, totalPages, page => {
 			currentPage = page;
 			MainWindowViewModel.Main?.navigationHistory.AddPage("CollectionsList&" + currentPage);
 			LoadCurrentPage();
 		});
-	}
-
-	// Adds a new collection using the text input
-	private void OnAddCollectionClicked (object? sender, RoutedEventArgs e) {
-		if (NewCollectionTextBox.Text == "") return;
-
-		Collection collection = new(0, NewCollectionTextBox.Text ?? "New Collection", []);
-		CollectionsManager.AddCollection(collection);
-
-		InitializePage(currentPage);
-
 	}
 
 	#region Search
@@ -90,6 +80,52 @@ public partial class CollectionsListView : UserControl {
 	#endregion
 
 	#region Create UI
+
+	private Button CreateAddCollectionButton () {
+
+		StackPanel contentPanel = new();
+		contentPanel.Orientation = Orientation.Vertical;
+
+		TextBox tb = new() {
+			PlaceholderText = "Add Collection",
+			FontSize = 15,
+			FontWeight = FontWeight.Bold,
+			VerticalAlignment = VerticalAlignment.Top,
+			HorizontalAlignment = HorizontalAlignment.Stretch,
+		};
+		contentPanel.Children.Add(tb);
+
+		TextBlock tbID = new() {
+			Inlines = [],
+			Height = 100,
+		};
+		tbID.Inlines.Add(new Run { 
+			Text = "ID : " + (CollectionsManager.GetCount() + 1) ?? "null",
+			FontSize = 12, 
+			FontWeight = FontWeight.Normal 
+		});
+		contentPanel.Children.Add(tbID);
+
+		Button btn = new() {
+			HorizontalAlignment = HorizontalAlignment.Stretch,
+			Height = 105,
+
+			Margin = new Thickness(20, 5, 20, 0),
+
+			Content = contentPanel
+		};
+
+		btn.Click += (s,e) => {
+			if (tb.Text == "") return;
+			Collection collection = new(0, tb.Text ?? "New Collection", []);
+			CollectionsManager.AddCollection(collection);
+			LoadCurrentPage();
+			//InitializePage(currentPage);
+		};
+
+		return btn;
+	}
+
 	// Creates a button representing a collection entry
 	private Button CreateCollectionButton (int collectionId) {
 		Collection collection = CollectionsManager.GetCollection(collectionId);
