@@ -199,6 +199,7 @@ public partial class ViewCollectionsView : UserControl {
 			return btn;
 		};
 
+		GridPost.Children.Clear();
 		gridList.Descending(ref currentPage_AddCollection, ref totalPages_AddCollection, postList.Count, SettingValue.PostPerPage);
 
 		BuildPagination_Component.Component([PaginationPanelTop, PaginationPanelDown], currentPage_AddCollection, totalPages_AddCollection, page => {

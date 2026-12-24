@@ -187,6 +187,7 @@ public partial class EditPostView : UserControl {
 			return btn;
 		};
 		
+		GridPost.Children.Clear();
 		pgl.Descending(ref _currentPage, ref _totalPages, postList.Count, SettingValue.PostPerPage);
 
 		BuildPagination_Component.Component([PaginationPanelTop, PaginationPanelDown], _currentPage, _totalPages, page => {

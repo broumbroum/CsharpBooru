@@ -44,6 +44,7 @@ public partial class PostGridView : UserControl{
 			return btnP;
 		};
 
+		GridPost.Children.Clear();
 		pgl.Descending(ref _currentPage, ref _totalPages, postList.Count, SettingValue.PostPerPage);
 
 		if (postList.Count == 0) {

@@ -11,8 +11,6 @@ public class GridList_Component (Panel gridPost = null!) {
 
 	// Display items in descending order
 	public void Descending (ref int currentPage, ref int totalPages, int totalObject, int pageSize) {
-		gridPost.Children.Clear();
-
 		if (totalObject == 0) return;
 
 		totalPages = (int)Math.Ceiling(totalObject / (double)pageSize);
@@ -34,8 +32,6 @@ public class GridList_Component (Panel gridPost = null!) {
 
 	// Display items in ascending order
 	public void Ascending (ref int currentPage, ref int totalPages, int totalObject, int pageSize) {
-		gridPost.Children.Clear();
-
 		if (totalObject == 0) return;
 
 		totalPages = (int)Math.Ceiling(totalObject / (double)pageSize);
@@ -46,7 +42,7 @@ public class GridList_Component (Panel gridPost = null!) {
 		int start = currentPage * pageSize,
 			end = start + pageSize;
 		
-		if(start < 0) start = 0;
+		if (start < 0) start = 0;
 		if (end > totalObject) end = totalObject;
 
 		for (int i = start; i < end; i++) {

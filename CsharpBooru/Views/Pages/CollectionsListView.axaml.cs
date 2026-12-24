@@ -22,6 +22,8 @@ public partial class CollectionsListView : UserControl {
 	private readonly List<int> CollectionIds = [];
 	private string currentSearch = string.Empty;
 
+	private bool IsAscending = true;
+
 	private CollectionsListViewModel? Vm => DataContext as CollectionsListViewModel;
 
 	public CollectionsListView() { 
@@ -54,15 +56,22 @@ public partial class CollectionsListView : UserControl {
 
 	// Loads the current page: clears UI, builds buttons, and sets up pagination
 	private void LoadCurrentPage () {
-		CollectionsPanel.Children.Clear();
 		ReloadCollectionIds();
 
 		GridList_Component gridList = new (CollectionsPanel);
 		gridList.OnCreateButton += id => CreateCollectionButton(CollectionIds[id]);
-		gridList.Ascending(ref currentPage, ref totalPages, CollectionIds.Count, SettingValue.CollectionsPerPage);
 
 		if (totalPages <= 0) totalPages = 1;
-		if(currentPage == totalPages -1) CollectionsPanel.Children.Add(CreateAddCollectionButton());
+
+		CollectionsPanel.Children.Clear();
+		if (IsAscending){
+			gridList.Ascending(ref currentPage, ref totalPages, CollectionIds.Count, SettingValue.CollectionsPerPage);
+			if(currentPage == totalPages -1) CollectionsPanel.Children.Add(CreateAddCollectionButton());
+		}else{
+			if(currentPage == 0) CollectionsPanel.Children.Add(CreateAddCollectionButton());
+			gridList.Descending(ref currentPage, ref totalPages, CollectionIds.Count, SettingValue.CollectionsPerPage);
+			
+		}
 
 		BuildPagination_Component.Component([PaginationTopPanel, PaginationBottomPanel], currentPage, totalPages, page => {
 			currentPage = page;
@@ -71,7 +80,11 @@ public partial class CollectionsListView : UserControl {
 		});
 	}
 
-	#region Search
+	#region OnClick Events
+	private void OnAscendingClicked (object? sender, RoutedEventArgs e) {
+		IsAscending = !IsAscending;
+		LoadCurrentPage();
+	}
 	private void OnSearchClicked (object? sender, RoutedEventArgs e) {
 		currentSearch = SearchBox?.Text?.Trim() ?? string.Empty;
 		currentPage = 0;
